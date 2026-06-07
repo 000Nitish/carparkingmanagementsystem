@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ASSISTANT
+  ADMIN
+}
+
+enum VehicleType {
+  BIKE
+  CAR
+  TRUCK
+}
+
+enum Status {
+  PARKED
+  LEFT
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime  @default(now())
+  vehicles     Vehicle[]
+}
+
+model Vehicle {
+  id            String      @id @default(uuid())
+  vehicleNo     String
+  vehicleType   VehicleType
+  entryTime     DateTime    @default(now())
+  exitTime      DateTime?
+  status        Status
+  allowedBy     String
+  allowedByUser User        @relation(fields: [allowedBy], references: [id])
+  billAmount    Float?
+  createdAt     DateTime    @default(now())
+}
